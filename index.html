@@ -528,7 +528,7 @@ footer { padding-bottom: 20px; }
 
     <section class="hero">
       <div>
-        <span class="version-pill">VERSIÓN 10</span>
+        <span class="version-pill">VERSIÓN 11</span>
         <h2>Análisis del Calificador y Participantes de un Curso de Moodle</h2>
         <p>Completá los seis pasos guiados y obtené un diagnóstico claro del curso junto con un Excel listo para trabajar.</p>
       </div>
@@ -700,10 +700,8 @@ footer { padding-bottom: 20px; }
             <option value="belowAverage">Promedio bajo</option>
             <option value="noEmail">Sin correo</option>
           </select></label>
-          <label class="filter-field" id="participantStateFilterField" hidden><span>Estado Moodle</span><select id="participantStateFilter" aria-label="Filtrar por estado de usuario" disabled>
-            <option value="all">Todos los estados</option>
-            <option value="active">Activos</option>
-            <option value="suspended">Suspendidos</option>
+          <label class="filter-field"><span>Último acceso</span><select id="accessFilter" aria-label="Filtrar por último acceso" disabled>
+            <option value="all">Todos los accesos</option>
           </select></label>
           </div>
         </div>
@@ -894,12 +892,11 @@ footer { padding-bottom: 20px; }
               <th><button class="sortable-button" type="button" data-sort="delivered">Entregas</button></th>
               <th><button class="sortable-button" type="button" data-sort="average">Promedio</button></th>
               <th><button class="sortable-button" type="button" data-sort="accessDays">Último acceso (días)</button></th>
-              <th><button class="sortable-button" type="button" data-sort="participantStatus">Estado usuario</button></th>
               <th><button class="sortable-button" type="button" data-sort="status">Riesgo</button></th>
               <th><button class="sortable-button" type="button" data-sort="riskReason">Motivo</button></th>
             </tr></thead>
             <tbody id="studentTableBody">
-              <tr><td colspan="9" class="table-empty">Cargá información para construir el seguimiento.</td></tr>
+              <tr><td colspan="8" class="table-empty">Cargá información para construir el seguimiento.</td></tr>
             </tbody>
           </table>
         </div>
@@ -907,7 +904,7 @@ footer { padding-bottom: 20px; }
     </section>
 
     <footer>
-      <span>Calificador de Moodle · v2 en desarrollo · Creado por Ing. Emanuel Bombina</span>
+      <span>Calificador de Moodle · Versión 11 · Creado por Ing. Emanuel Bombina</span>
       <span>Procesamiento local y privado</span>
     </footer>
   </main>
@@ -954,8 +951,7 @@ const elements = {
   riskFilter: document.querySelector("#riskFilter"),
   averageFilter: document.querySelector("#averageFilter"),
   signalFilter: document.querySelector("#signalFilter"),
-  participantStateFilter: document.querySelector("#participantStateFilter"),
-  participantStateFilterField: document.querySelector("#participantStateFilterField"),
+  accessFilter: document.querySelector("#accessFilter"),
   studentTableBody: document.querySelector("#studentTableBody"),
   tableCount: document.querySelector("#tableCount"),
   activityChart: document.querySelector("#activityChart"),
@@ -1010,7 +1006,7 @@ elements.studentSearch.addEventListener("input", applyStudentFilters);
 elements.riskFilter.addEventListener("change", applyStudentFilters);
 elements.averageFilter.addEventListener("change", applyStudentFilters);
 elements.signalFilter.addEventListener("change", applyStudentFilters);
-elements.participantStateFilter.addEventListener("change", applyStudentFilters);
+elements.accessFilter.addEventListener("change", applyStudentFilters);
 document.querySelectorAll("[data-sort]").forEach(button => button.addEventListener("click", () => changeTableSort(button.dataset.sort)));
 elements.mailCourseName.addEventListener("input", refreshMailFromFilters);
 elements.mailTeacherName.addEventListener("input", refreshMailFromFilters);
@@ -1211,8 +1207,7 @@ async function analyzeCourse() {
     elements.riskFilter.disabled = false;
     elements.averageFilter.disabled = false;
     elements.signalFilter.disabled = false;
-    elements.participantStateFilter.disabled = !state.analysis.hasParticipantStates;
-    elements.participantStateFilterField.hidden = !state.analysis.hasParticipantStates;
+    elements.accessFilter.disabled = false;
     setProcessStatus(`Análisis listo: ${state.analysis.students.length} estudiantes y ${state.analysis.activities.length} actividades.`, "ok");
     elements.dashboard.scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (error) {
@@ -1365,6 +1360,7 @@ function buildAnalysis(rows, participants, sheetName, plannedActivities = 0, hig
 
 function renderDashboard(analysis) {
   toggleParticipantStateControls(analysis);
+  populateAccessFilter(analysis.students);
   applyStudentFilters();
 }
 
@@ -1591,14 +1587,14 @@ function applyStudentFilters() {
   const status = elements.riskFilter.value;
   const averageFilter = elements.averageFilter.value;
   const signalFilter = elements.signalFilter.value;
-  const participantState = state.analysis.hasParticipantStates ? elements.participantStateFilter.value : "all";
+  const accessFilter = elements.accessFilter.value;
   state.filteredStudents = state.analysis.students.filter(student => {
     const matchesText = !query || normalizeText(`${student.name} ${student.email} ${student.group} ${student.participantStatus}`).includes(query);
     const matchesStatus = status === "all" || student.status === status;
     const matchesAverage = averageMatches(student.average, averageFilter, state.analysis.approvalGrade);
     const matchesSignal = signalMatches(student, signalFilter, state.analysis.approvalGrade);
-    const matchesParticipantState = participantState === "all" || student.participantState === participantState;
-    return matchesText && matchesStatus && matchesAverage && matchesSignal && matchesParticipantState;
+    const matchesAccess = accessMatches(student, accessFilter);
+    return matchesText && matchesStatus && matchesAverage && matchesSignal && matchesAccess;
   });
   sortStudentRows(state.filteredStudents);
   const filteredAnalysis = buildFilteredAnalysis(state.analysis, state.filteredStudents);
@@ -1640,7 +1636,7 @@ function sortStudentRows(students) {
 function renderStudentTable(students, plannedActivities) {
   elements.tableCount.textContent = `${students.length} registros`;
   if (!students.length) {
-    elements.studentTableBody.innerHTML = '<tr><td colspan="9" class="table-empty">No hay estudiantes que coincidan con el filtro.</td></tr>';
+    elements.studentTableBody.innerHTML = '<tr><td colspan="8" class="table-empty">No hay estudiantes que coincidan con el filtro.</td></tr>';
     return;
   }
   elements.studentTableBody.innerHTML = students.map(student => `
@@ -1651,7 +1647,6 @@ function renderStudentTable(students, plannedActivities) {
       <td>${student.delivered} / ${plannedActivities}</td>
       <td>${student.average === null ? "Sin nota" : student.average.toFixed(2)}</td>
       <td class="muted-cell numeric-cell" title="${escapeHtml(student.access)}">${escapeHtml(formatAccessDays(student.accessDays, student.access))}</td>
-      <td class="muted-cell">${escapeHtml(student.participantStatus)}</td>
       <td>${statusBadge(student.status, student.riskReason)}</td>
       <td class="reason-cell">${escapeHtml(student.riskReason)}</td>
     </tr>`).join("");
@@ -1670,8 +1665,7 @@ function statusBadge(status, reason = "") {
 function downloadReport() {
   if (!state.analysis) return;
   const workbook = buildReportWorkbook(state.analysis);
-  const baseName = state.sourceName.replace(/\.(xlsx|xls|ods|csv)$/i, "") || "curso-moodle";
-  XLSX.writeFile(workbook, `${baseName} - Informe Moodle v2.xlsx`);
+  XLSX.writeFile(workbook, `Informe del Calificador y Participantes ${formatDateForFile(new Date())}.xlsx`);
   setProcessStatus("Informe descargado correctamente.", "ok");
 }
 
@@ -1688,8 +1682,8 @@ function buildReportWorkbook(analysis) {
     ["Estudiantes con Riesgo Medio", analysis.totals.riskMedium, "Entregas esperadas", analysis.totals.possible],
     ["Estudiantes con Riesgo Alto", analysis.totals.riskHigh, "Nivel de entrega del curso", analysis.totals.deliveryRate],
     ["Estudiantes que nunca ingresaron", analysis.totals.noAccess, "Promedio del Curso", analysis.totals.average ?? ""],
-    ["Estudiantes activos", analysis.totals.active, "Riesgo Alto hasta entregas", analysis.highRiskDeliveries],
-    ["Estudiantes suspendidos", analysis.totals.suspended, "Riesgo Bajo desde entregas", analysis.lowRiskDeliveries],
+    ["", "", "Riesgo Alto hasta entregas", analysis.highRiskDeliveries],
+    ["", "", "Riesgo Bajo desde entregas", analysis.lowRiskDeliveries],
     ["Nota de aprobación configurada", analysis.approvalGrade, "", ""],
     [],
     ["ACTIVIDAD", "ENTREGAS", "PARTICIPACIÓN", "PROMEDIO"],
@@ -1784,25 +1778,83 @@ function buildMailExportRows(analysis) {
 
 function styleDashboardSheet(sheet, rowCount) {
   const border = excelBorder();
+  const titleFill = { fgColor: { rgb: "FF087C68" } };
+  const lightGrayFill = { fgColor: { rgb: "FFEFEFEF" } };
+  const lowFill = { fgColor: { rgb: "FF21C7A5" } };
+  const mediumFill = { fgColor: { rgb: "FFFBBF24" } };
+  const highFill = { fgColor: { rgb: "FFFB7185" } };
+  const noAccessFill = { fgColor: { rgb: "FFFFDADA" } };
+  const darkText = { rgb: "FF163238" };
+  const whiteText = { rgb: "FFFFFFFF" };
+
   for (let row = 1; row <= rowCount; row++) {
     for (let col = 1; col <= 4; col++) {
       const ref = `${columnLetter(col)}${row}`;
       if (!sheet[ref]) sheet[ref] = { t: "s", v: "" };
-      sheet[ref].s = { font: { name: "Aptos", sz: 10, color: { rgb: "FF163238" } }, alignment: { vertical: "center", wrapText: true }, border };
+      sheet[ref].s = { font: { name: "Aptos", sz: 10, color: darkText }, alignment: { vertical: "center", wrapText: true }, border };
     }
   }
   ["A1", "A4", "B4", "C4", "D4", "A15", "B15", "C15", "D15"].forEach(ref => {
-    sheet[ref].s.fill = { fgColor: { rgb: "FF087C68" } };
-    sheet[ref].s.font = { name: "Aptos Display", bold: true, sz: ref === "A1" ? 18 : 11, color: { rgb: "FFFFFFFF" } };
+    sheet[ref].s.fill = titleFill;
+    sheet[ref].s.font = { name: "Aptos Display", bold: true, sz: ref === "A1" ? 18 : 11, color: whiteText };
+    sheet[ref].s.alignment = { horizontal: "center", vertical: "center", wrapText: true };
   });
+  ["A5", "B5", "A6", "B6"].forEach(ref => {
+    sheet[ref].s.fill = lightGrayFill;
+  });
+  for (let row = 5; row <= 12; row++) {
+    ["C", "D"].forEach(col => {
+      sheet[`${col}${row}`].s.fill = lightGrayFill;
+    });
+  }
+  [["A7", "B7", lowFill], ["A8", "B8", mediumFill], ["A9", "B9", highFill], ["A10", "B10", noAccessFill]].forEach(([leftRef, rightRef, fill]) => {
+    [leftRef, rightRef].forEach(ref => {
+      sheet[ref].s.fill = fill;
+      sheet[ref].s.font = { name: "Aptos", bold: true, sz: 12, color: ref.startsWith("A") && ref !== "A10" ? whiteText : darkText };
+    });
+  });
+  for (let row = 5; row <= Math.max(rowCount, 15); row++) {
+    for (let col = 2; col <= 4; col++) {
+      const ref = `${columnLetter(col)}${row}`;
+      if (!sheet[ref]) continue;
+      sheet[ref].s.font = { ...(sheet[ref].s.font || {}), name: "Aptos", bold: true, sz: 12 };
+      sheet[ref].s.alignment = { horizontal: "center", vertical: "center", wrapText: true };
+    }
+  }
+  for (let row = 16; row <= rowCount; row++) {
+    for (let col = 1; col <= 4; col++) {
+      const ref = `${columnLetter(col)}${row}`;
+      sheet[ref].s.fill = lightGrayFill;
+      if (col > 1) sheet[ref].s.font = { ...(sheet[ref].s.font || {}), name: "Aptos", bold: true, sz: 12 };
+      sheet[ref].s.alignment = { horizontal: col === 1 ? "left" : "center", vertical: "center", wrapText: true };
+    }
+  }
+  [1, 2, 4, 15].forEach(row => {
+    for (let col = 1; col <= 4; col++) {
+      const ref = `${columnLetter(col)}${row}`;
+      sheet[ref].s.alignment = { horizontal: "center", vertical: "center", wrapText: true };
+    }
+  });
+  for (let row = 1; row <= rowCount; row++) {
+    const ref = `D${row}`;
+    if (sheet[ref]) sheet[ref].s.alignment = { horizontal: "center", vertical: "center", wrapText: true };
+  }
   sheet["!merges"] = [XLSX.utils.decode_range("A1:D1")];
   sheet["!cols"] = [{ wch:28 }, { wch:18 }, { wch:28 }, { wch:18 }];
+  sheet["!rows"] = Array.from({ length: rowCount }, (_, index) => ({ hpt: [0, 1, 3, 14].includes(index) ? 26 : 24 }));
   if (sheet["D9"]) sheet["D9"].z = "0.00%";
   if (sheet["D10"]) sheet["D10"].z = "0.00";
   for (let row = 16; row <= rowCount; row++) {
     if (sheet[`C${row}`]) sheet[`C${row}`].z = "0.00%";
     if (sheet[`D${row}`]) sheet[`D${row}`].z = "0.00";
   }
+}
+
+function formatDateForFile(date) {
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const year = date.getFullYear();
+  return `${day}-${month}-${year}`;
 }
 
 function styleDataSheet(sheet, colCount, rowCount) {
@@ -1903,7 +1955,10 @@ function accessToDays(value) {
 }
 
 function formatAccessDays(days, original) {
-  if (Number.isFinite(days)) return days.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (Number.isFinite(days)) {
+    const hasDecimals = !Number.isInteger(days);
+    return days.toLocaleString("es-AR", { minimumFractionDigits: hasDecimals ? 2 : 0, maximumFractionDigits: 2 });
+  }
   const normalized = normalizeText(original);
   if (normalized === "nunca" || normalized === "never") return "Nunca";
   return "Sin dato";
@@ -2011,9 +2066,51 @@ function signalMatches(student, filter, approvalGrade) {
 function toggleParticipantStateControls(analysis) {
   metricElements.activeCard.hidden = !analysis.hasActiveParticipants;
   metricElements.suspendedCard.hidden = !analysis.hasSuspendedParticipants;
-  elements.participantStateFilterField.hidden = !analysis.hasParticipantStates;
-  elements.participantStateFilter.disabled = !analysis.hasParticipantStates;
-  if (!analysis.hasParticipantStates) elements.participantStateFilter.value = "all";
+}
+
+function populateAccessFilter(students) {
+  const previousValue = elements.accessFilter.value || "all";
+  const ranges = [
+    { value: "range:0:1", label: "0 a 1 día", min: 0, max: 1 },
+    { value: "range:1:7", label: "Más de 1 y hasta 7 días", min: 1, max: 7 },
+    { value: "range:7:30", label: "Más de 7 y hasta 30 días", min: 7, max: 30 },
+    { value: "range:30:90", label: "Más de 30 y hasta 90 días", min: 30, max: 90 },
+    { value: "range:90:180", label: "Más de 90 y hasta 180 días", min: 90, max: 180 },
+    { value: "range:180:365", label: "Más de 180 y hasta 365 días", min: 180, max: 365 },
+    { value: "range:365:730", label: "Más de 365 y hasta 730 días", min: 365, max: 730 },
+    { value: "range:730:1825", label: "Más de 730 y hasta 1825 días", min: 730, max: 1825 }
+  ];
+  const finiteDays = students.map(student => student.accessDays).filter(Number.isFinite);
+  const maxDays = finiteDays.length ? Math.ceil(Math.max(...finiteDays)) : 0;
+  const hasNever = students.some(student => normalizeText(student.access) === "nunca");
+  const dynamicRanges = ranges.filter(range => finiteDays.some(days => days > range.min && days <= range.max));
+
+  if (maxDays > 1825) {
+    dynamicRanges.push({
+      value: `range:1825:${maxDays}`,
+      label: `Más de 1825 y hasta ${maxDays} días`,
+      min: 1825,
+      max: maxDays
+    });
+  }
+
+  const options = [
+    '<option value="all">Todos los accesos</option>',
+    ...dynamicRanges.map(range => `<option value="${range.value}">${range.label}</option>`),
+    ...(hasNever ? ['<option value="never">Nunca</option>'] : [])
+  ];
+  elements.accessFilter.innerHTML = options.join("");
+  elements.accessFilter.value = [...elements.accessFilter.options].some(option => option.value === previousValue) ? previousValue : "all";
+}
+
+function accessMatches(student, filter) {
+  if (filter === "all") return true;
+  if (filter === "never") return normalizeText(student.access) === "nunca";
+  if (!filter.startsWith("range:") || !Number.isFinite(student.accessDays)) return false;
+  const [, minText, maxText] = filter.split(":");
+  const min = Number(minText);
+  const max = Number(maxText);
+  return student.accessDays > min && student.accessDays <= max;
 }
 
 function averageMatches(average, filter, approvalGrade) {
@@ -2124,7 +2221,7 @@ function resetApplication() {
   elements.riskFilter.value = "all";
   elements.averageFilter.value = "all";
   elements.signalFilter.value = "all";
-  elements.participantStateFilter.value = "all";
+  elements.accessFilter.value = "all";
   elements.mailCourseName.value = "";
   elements.mailTeacherName.value = "";
   elements.mailTone.value = "formal";
@@ -2134,8 +2231,7 @@ function resetApplication() {
   elements.riskFilter.disabled = true;
   elements.averageFilter.disabled = true;
   elements.signalFilter.disabled = true;
-  elements.participantStateFilter.disabled = true;
-  elements.participantStateFilterField.hidden = true;
+  elements.accessFilter.disabled = true;
   setStatus("source", "Pendiente", "neutral");
   updateParticipantStatus();
   setProcessStatus("Cargá un archivo para comenzar.");
