@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-labelledby="title desc">
+  <title id="title">Tutorial profesional para crear un proyecto con Codex y GitHub Pages</title>
+  <desc id="desc">Infografia 16:9 con los pasos para crear, mejorar, versionar y publicar el proyecto seguimiento-calificaciones-moodle usando Codex, GitHub, HTML, CSS y JavaScript.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07111f"/>
+      <stop offset="0.5" stop-color="#0d1b2e"/>
+      <stop offset="1" stop-color="#10202b"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#102033"/>
+      <stop offset="1" stop-color="#0b1727"/>
+    </linearGradient>
+    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2dd4bf"/>
+      <stop offset="1" stop-color="#0ea5e9"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#34d399"/>
+      <stop offset="1" stop-color="#10b981"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fde68a"/>
+      <stop offset="1" stop-color="#f59e0b"/>
+    </linearGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#000000" flood-opacity="0.28"/>
+    </filter>
+    <style>
+      .font { font-family: "Segoe UI", Arial, Helvetica, sans-serif; }
+      .title { font-size: 54px; font-weight: 850; fill: #f8fafc; letter-spacing: 0; }
+      .subtitle { font-size: 30px; font-weight: 650; fill: #c7f9f1; }
+      .eyebrow { font-size: 18px; font-weight: 850; fill: #2dd4bf; letter-spacing: 2px; }
+      .card-title { font-size: 25px; font-weight: 850; fill: #ffffff; }
+      .card-text { font-size: 21px; font-weight: 550; fill: #dbeafe; }
+      .small { font-size: 18px; font-weight: 650; fill: #cbd5e1; }
+      .tiny { font-size: 15px; font-weight: 650; fill: #94a3b8; }
+      .mono { font-family: Consolas, "Courier New", monospace; font-size: 17px; fill: #d1fae5; }
+      .num { font-size: 27px; font-weight: 900; fill: #061421; }
+      .chip { font-size: 18px; font-weight: 800; fill: #07111f; }
+      .url { font-size: 27px; font-weight: 800; fill: #22d3ee; }
+    </style>
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <g opacity="0.34" stroke="#1f6f88" stroke-width="1">
+    <path d="M0 155H1920M0 310H1920M0 465H1920M0 620H1920M0 775H1920M0 930H1920"/>
+    <path d="M170 0V1080M390 0V1080M610 0V1080M830 0V1080M1050 0V1080M1270 0V1080M1490 0V1080M1710 0V1080"/>
+  </g>
+  <circle cx="1660" cy="150" r="260" fill="#0ea5e9" opacity="0.08"/>
+  <circle cx="205" cy="885" r="300" fill="#2dd4bf" opacity="0.07"/>
+
+  <g transform="translate(70 58)">
+    <text class="font eyebrow" x="0" y="0">INFOGRAFIA TUTORIAL</text>
+    <text class="font title" x="0" y="58">Crear proyectos con Codex</text>
+    <text class="font title" x="0" y="116">y publicarlos en GitHub Pages</text>
+    <text class="font subtitle" x="0" y="160">Ejemplo aplicado: seguimiento-calificaciones-moodle</text>
+  </g>
+
+  <g transform="translate(1276 64)" filter="url(#softShadow)">
+    <rect x="0" y="0" width="574" height="142" rx="20" fill="#0b1727" stroke="#24445d" stroke-width="2"/>
+    <text x="30" y="42" class="font eyebrow">LENGUAJES DEL PROYECTO</text>
+    <g transform="translate(30 68)">
+      <rect width="112" height="44" rx="10" fill="#f97316"/><text x="56" y="29" text-anchor="middle" class="font chip">HTML</text>
+      <rect x="132" width="96" height="44" rx="10" fill="#2563eb"/><text x="180" y="29" text-anchor="middle" class="font chip" fill="#fff">CSS</text>
+      <rect x="248" width="154" height="44" rx="10" fill="#facc15"/><text x="325" y="29" text-anchor="middle" class="font chip">JavaScript</text>
+      <rect x="422" width="92" height="44" rx="10" fill="#22c55e"/><text x="468" y="29" text-anchor="middle" class="font chip">Git</text>
+    </g>
+  </g>
+
+  <g transform="translate(70 250)">
+    <rect width="1780" height="92" rx="22" fill="#0b1727" stroke="#2dd4bf" stroke-width="2"/>
+    <text x="34" y="38" class="font eyebrow">OBJETIVO</text>
+    <text x="34" y="68" class="font card-text">Convertir un HTML funcional en una aplicación publicable: mejorar filtros, actualizar versión, documentar el uso, guardar cambios con Git y publicar en GitHub Pages.</text>
+  </g>
+
+  <g transform="translate(70 370)" filter="url(#softShadow)">
+    <g>
+      <rect width="404" height="224" rx="18" fill="url(#panel)" stroke="#22d3ee" stroke-width="3"/>
+      <circle cx="38" cy="38" r="26" fill="url(#teal)"/><text x="38" y="48" text-anchor="middle" class="font num">1</text>
+      <text x="78" y="45" class="font card-title">Crear el repositorio</text>
+      <text x="28" y="92" class="font card-text">En GitHub se crea:</text>
+      <text x="28" y="126" class="font mono">seguimiento-calificaciones-moodle</text>
+      <text x="28" y="166" class="font small">Repositorio público y vacío.</text>
+      <text x="28" y="194" class="font small">Listo para recibir el proyecto.</text>
+      <path d="M318 152h48v-20l42 36-42 36v-20h-48z" fill="#22d3ee"/>
+    </g>
+
+    <g transform="translate(458 0)">
+      <rect width="404" height="224" rx="18" fill="url(#panel)" stroke="#34d399" stroke-width="3"/>
+      <circle cx="38" cy="38" r="26" fill="url(#green)"/><text x="38" y="48" text-anchor="middle" class="font num">2</text>
+      <text x="78" y="45" class="font card-title">Cargar el código base</text>
+      <text x="28" y="92" class="font card-text">Codex recibe el archivo</text>
+      <text x="28" y="126" class="font mono">index.html</text>
+      <text x="28" y="166" class="font small">Un solo archivo con HTML, CSS</text>
+      <text x="28" y="194" class="font small">y JavaScript para Google Sites.</text>
+      <rect x="286" y="78" width="72" height="86" rx="10" fill="#102a43" stroke="#4b6b82"/>
+      <path d="M304 104h36M304 128h42M304 152h28" stroke="#d1fae5" stroke-width="6" stroke-linecap="round"/>
+    </g>
+
+    <g transform="translate(916 0)">
+      <rect width="404" height="224" rx="18" fill="url(#panel)" stroke="#a78bfa" stroke-width="3"/>
+      <circle cx="38" cy="38" r="26" fill="#a78bfa"/><text x="38" y="48" text-anchor="middle" class="font num">3</text>
+      <text x="78" y="45" class="font card-title">Guardar versión inicial</text>
+      <text x="28" y="92" class="font card-text">Antes de modificar:</text>
+      <text x="28" y="126" class="font mono">git add index.html</text>
+      <text x="28" y="156" class="font mono">git commit</text>
+      <text x="28" y="194" class="font small">Punto estable para volver atrás si algo falla.</text>
+    </g>
+
+    <g transform="translate(1374 0)">
+      <rect width="404" height="224" rx="18" fill="url(#panel)" stroke="#fbbf24" stroke-width="3"/>
+      <circle cx="38" cy="38" r="26" fill="url(#amber)"/><text x="38" y="48" text-anchor="middle" class="font num">4</text>
+      <text x="78" y="45" class="font card-title">Mejorar con Codex</text>
+      <text x="28" y="92" class="font card-text">Cambios de Versión 11:</text>
+      <text x="28" y="128" class="font small">Nuevo filtro Último acceso</text>
+      <text x="28" y="158" class="font small">Quitar Estado Moodle y Estado usuario</text>
+      <text x="28" y="188" class="font small">Ajustar Excel y archivo de descarga</text>
+    </g>
+  </g>
+
+  <g transform="translate(70 638)" filter="url(#softShadow)">
+    <g>
+      <rect width="404" height="224" rx="18" fill="url(#panel)" stroke="#fb7185" stroke-width="3"/>
+      <circle cx="38" cy="38" r="26" fill="#fb7185"/><text x="38" y="48" text-anchor="middle" class="font num">5</text>
+      <text x="78" y="45" class="font card-title">Documentar el uso</text>
+      <text x="28" y="92" class="font card-text">Se crea:</text>
+      <text x="28" y="126" class="font mono">AYUDA.md</text>
+      <text x="28" y="166" class="font small">Explica carga, filtros, informe</text>
+      <text x="28" y="194" class="font small">descargable y publicación.</text>
+      <rect x="292" y="86" width="68" height="86" rx="12" fill="#fff7ed" opacity="0.9"/>
+      <path d="M308 112h34M308 138h34M308 164h22" stroke="#fb7185" stroke-width="5" stroke-linecap="round"/>
+    </g>
+
+    <g transform="translate(458 0)">
+      <rect width="404" height="224" rx="18" fill="url(#panel)" stroke="#22d3ee" stroke-width="3"/>
+      <circle cx="38" cy="38" r="26" fill="url(#teal)"/><text x="38" y="48" text-anchor="middle" class="font num">6</text>
+      <text x="78" y="45" class="font card-title">Verificar y probar</text>
+      <text x="28" y="92" class="font card-text">Codex revisa sintaxis:</text>
+      <text x="28" y="126" class="font mono">Scripts válidos: 1</text>
+      <text x="28" y="166" class="font small">Luego se prueba en navegador</text>
+      <text x="28" y="194" class="font small">y se revisa la descarga Excel.</text>
+      <path d="M304 103l27 27 55-62" fill="none" stroke="#34d399" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <g transform="translate(916 0)">
+      <rect width="404" height="224" rx="18" fill="url(#panel)" stroke="#34d399" stroke-width="3"/>
+      <circle cx="38" cy="38" r="26" fill="url(#green)"/><text x="38" y="48" text-anchor="middle" class="font num">7</text>
+      <text x="78" y="45" class="font card-title">Subir a GitHub</text>
+      <text x="28" y="92" class="font card-text">Conectar y publicar código:</text>
+      <text x="28" y="126" class="font mono">git remote add origin</text>
+      <text x="28" y="156" class="font mono">git push -u origin main</text>
+      <text x="28" y="194" class="font small">GitHub conserva el historial de versiones.</text>
+    </g>
+
+    <g transform="translate(1374 0)">
+      <rect width="404" height="224" rx="18" fill="url(#panel)" stroke="#facc15" stroke-width="3"/>
+      <circle cx="38" cy="38" r="26" fill="#facc15"/><text x="38" y="48" text-anchor="middle" class="font num">8</text>
+      <text x="78" y="45" class="font card-title">Activar GitHub Pages</text>
+      <text x="28" y="92" class="font card-text">Ruta en GitHub:</text>
+      <text x="28" y="126" class="font mono">Settings &gt; Pages</text>
+      <text x="28" y="156" class="font mono">main / root &gt; Save</text>
+      <text x="28" y="194" class="font small">Queda disponible por URL pública.</text>
+    </g>
+  </g>
+
+  <g transform="translate(114 880)">
+    <rect width="1692" height="124" rx="26" fill="#0b1727" stroke="#2dd4bf" stroke-width="3"/>
+    <text x="34" y="42" class="font eyebrow">RESULTADO</text>
+    <text x="34" y="86" class="font url">https://profesorbombina.github.io/seguimiento-calificaciones-moodle/</text>
+    <g transform="translate(1330 28)">
+      <rect width="270" height="68" rx="16" fill="#052e2b" stroke="#34d399" stroke-width="2"/>
+      <circle cx="40" cy="34" r="18" fill="#22c55e"/>
+      <text x="78" y="42" class="font card-title">Proyecto publicado</text>
+    </g>
+  </g>
+</svg>
