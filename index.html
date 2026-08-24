@@ -282,12 +282,58 @@ textarea { width: 100%; min-height: 160px; resize: vertical; padding: 13px; bord
   box-shadow: 0 14px 35px rgba(0, 0, 0, 0.2), inset 0 1px rgba(255, 255, 255, 0.035);
 }
 .filter-title { display: flex; align-items: center; gap: 8px; color: var(--green); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
-.dashboard-tools { display: grid; grid-template-columns: minmax(220px, 1.35fr) repeat(4, minmax(145px, 1fr)); gap: 9px; }
+.dashboard-tools { display: grid; grid-template-columns: minmax(220px, 1.35fr) repeat(3, minmax(145px, 1fr)); gap: 9px; }
 .filter-field { display: grid; gap: 6px; min-width: 0; }
 .filter-field > span { color: #c4d4d8; font-size: 0.61rem; font-weight: 800; }
 .search-box { min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 11px; border: 1px solid var(--border); border-radius: 10px; background: rgba(2, 9, 13, 0.7); }
 .search-box input { width: 100%; min-height: 40px; padding: 0; border: 0; background: transparent; font-size: 0.72rem; }
 select { min-height: 42px; padding: 0 12px; border-radius: 10px; font-size: 0.72rem; }
+.timeline-field { grid-column: 1 / -1; padding: 10px 12px 12px; border: 1px solid var(--border); border-radius: 13px; background: rgba(2, 9, 13, 0.58); }
+.timeline-head { display: flex; justify-content: space-between; gap: 10px; color: #c4d4d8; font-size: 0.61rem; font-weight: 800; }
+.timeline-value { color: var(--green); text-align: right; }
+.timeline-control { position: relative; height: 44px; margin-top: 4px; }
+.timeline-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 19px;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(43, 224, 177, 0.95), rgba(73, 204, 228, 0.95));
+}
+.timeline-control input[type="range"] {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 13px;
+  width: 100%;
+  height: 18px;
+  margin: 0;
+  pointer-events: none;
+  appearance: none;
+  background: transparent;
+}
+.timeline-control input[type="range"]::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  border: 3px solid #061421;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 3px rgba(43, 224, 177, 0.28);
+  pointer-events: auto;
+  appearance: none;
+}
+.timeline-control input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 3px solid #061421;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 3px rgba(43, 224, 177, 0.28);
+  pointer-events: auto;
+}
+.timeline-marks { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; color: var(--muted); font-size: 0.58rem; font-weight: 800; }
+.timeline-marks span { text-align: center; }
 
 .metric-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 .metric-card {
@@ -528,7 +574,7 @@ footer { padding-bottom: 20px; }
 
     <section class="hero">
       <div>
-        <span class="version-pill">VERSIÓN 11</span>
+        <span class="version-pill">VERSIÓN 12</span>
         <h2>Análisis del Calificador y Participantes de un Curso de Moodle</h2>
         <p>Completá los seis pasos guiados y obtené un diagnóstico claro del curso junto con un Excel listo para trabajar.</p>
       </div>
@@ -700,9 +746,20 @@ footer { padding-bottom: 20px; }
             <option value="belowAverage">Promedio bajo</option>
             <option value="noEmail">Sin correo</option>
           </select></label>
-          <label class="filter-field"><span>Último acceso</span><select id="accessFilter" aria-label="Filtrar por último acceso" disabled>
-            <option value="all">Todos los accesos</option>
-          </select></label>
+          <div class="timeline-field" aria-label="Filtrar por último acceso">
+            <div class="timeline-head">
+              <span>Último acceso (días)</span>
+              <span class="timeline-value" id="accessTimelineValue">Todos los accesos</span>
+            </div>
+            <div class="timeline-control">
+              <div class="timeline-track" aria-hidden="true"></div>
+              <input id="accessMinRange" type="range" min="0" max="7" step="1" value="0" aria-label="Desde último acceso" disabled>
+              <input id="accessMaxRange" type="range" min="0" max="7" step="1" value="7" aria-label="Hasta último acceso" disabled>
+            </div>
+            <div class="timeline-marks" aria-hidden="true">
+              <span>0</span><span>1</span><span>7</span><span>28</span><span>90</span><span>180</span><span>365+</span><span>Nunca</span>
+            </div>
+          </div>
           </div>
         </div>
       </div>
@@ -747,16 +804,6 @@ footer { padding-bottom: 20px; }
           <div class="metric-icon">!</div>
           <div><strong id="metricRiskHigh">0</strong><span>Riesgo Alto</span></div>
           <small>Sin acceso, sin entregas o desaprobado</small>
-        </article>
-        <article class="metric-card accent-cyan participant-state-metric" id="activeMetricCard" hidden>
-          <div class="metric-icon">A</div>
-          <div><strong id="metricActive">0</strong><span>Activo</span></div>
-          <small>Estado informado en Participantes</small>
-        </article>
-        <article class="metric-card accent-red participant-state-metric" id="suspendedMetricCard" hidden>
-          <div class="metric-icon">S</div>
-          <div><strong id="metricSuspended">0</strong><span>Suspendido</span></div>
-          <small>Estado informado en Participantes</small>
         </article>
       </div>
 
@@ -904,7 +951,7 @@ footer { padding-bottom: 20px; }
     </section>
 
     <footer>
-      <span>Calificador de Moodle · Versión 11 · Creado por Ing. Emanuel Bombina</span>
+      <span>Calificador de Moodle · Versión 12 · Creado por Ing. Emanuel Bombina</span>
       <span>Procesamiento local y privado</span>
     </footer>
   </main>
@@ -951,7 +998,9 @@ const elements = {
   riskFilter: document.querySelector("#riskFilter"),
   averageFilter: document.querySelector("#averageFilter"),
   signalFilter: document.querySelector("#signalFilter"),
-  accessFilter: document.querySelector("#accessFilter"),
+  accessMinRange: document.querySelector("#accessMinRange"),
+  accessMaxRange: document.querySelector("#accessMaxRange"),
+  accessTimelineValue: document.querySelector("#accessTimelineValue"),
   studentTableBody: document.querySelector("#studentTableBody"),
   tableCount: document.querySelector("#tableCount"),
   activityChart: document.querySelector("#activityChart"),
@@ -986,15 +1035,21 @@ const metricElements = {
   averageNote: document.querySelector("#metricAverageNote"),
   riskLow: document.querySelector("#metricRiskLow"),
   riskMedium: document.querySelector("#metricRiskMedium"),
-  riskHigh: document.querySelector("#metricRiskHigh"),
-  active: document.querySelector("#metricActive"),
-  suspended: document.querySelector("#metricSuspended"),
-  activeCard: document.querySelector("#activeMetricCard"),
-  suspendedCard: document.querySelector("#suspendedMetricCard")
+  riskHigh: document.querySelector("#metricRiskHigh")
 };
 
 const ACCEPTED_EXTENSIONS = /\.(xlsx|xls|ods|csv)$/i;
 const MAX_EXPORT_ROWS = 1000;
+const ACCESS_TIMELINE_STEPS = [
+  { label: "0 días", shortLabel: "0", min: 0, max: 0 },
+  { label: "1 día", shortLabel: "1", min: 0, max: 1 },
+  { label: "2 a 7 días", shortLabel: "7", min: 1, max: 7 },
+  { label: "8 a 28 días", shortLabel: "28", min: 7, max: 28 },
+  { label: "29 a 90 días", shortLabel: "90", min: 28, max: 90 },
+  { label: "91 a 180 días", shortLabel: "180", min: 90, max: 180 },
+  { label: "181 días o más", shortLabel: "365+", min: 180, max: Number.POSITIVE_INFINITY },
+  { label: "Nunca", shortLabel: "Nunca", never: true }
+];
 
 elements.fileInput.addEventListener("change", () => selectLocalFile(elements.fileInput.files[0]));
 elements.loadUrlBtn.addEventListener("click", loadGoogleSheet);
@@ -1006,7 +1061,8 @@ elements.studentSearch.addEventListener("input", applyStudentFilters);
 elements.riskFilter.addEventListener("change", applyStudentFilters);
 elements.averageFilter.addEventListener("change", applyStudentFilters);
 elements.signalFilter.addEventListener("change", applyStudentFilters);
-elements.accessFilter.addEventListener("change", applyStudentFilters);
+elements.accessMinRange.addEventListener("input", updateAccessTimelineFilter);
+elements.accessMaxRange.addEventListener("input", updateAccessTimelineFilter);
 document.querySelectorAll("[data-sort]").forEach(button => button.addEventListener("click", () => changeTableSort(button.dataset.sort)));
 elements.mailCourseName.addEventListener("input", refreshMailFromFilters);
 elements.mailTeacherName.addEventListener("input", refreshMailFromFilters);
@@ -1207,7 +1263,8 @@ async function analyzeCourse() {
     elements.riskFilter.disabled = false;
     elements.averageFilter.disabled = false;
     elements.signalFilter.disabled = false;
-    elements.accessFilter.disabled = false;
+    elements.accessMinRange.disabled = false;
+    elements.accessMaxRange.disabled = false;
     setProcessStatus(`Análisis listo: ${state.analysis.students.length} estudiantes y ${state.analysis.activities.length} actividades.`, "ok");
     elements.dashboard.scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (error) {
@@ -1359,8 +1416,7 @@ function buildAnalysis(rows, participants, sheetName, plannedActivities = 0, hig
 }
 
 function renderDashboard(analysis) {
-  toggleParticipantStateControls(analysis);
-  populateAccessFilter(analysis.students);
+  resetAccessTimeline();
   applyStudentFilters();
 }
 
@@ -1379,8 +1435,6 @@ function renderDashboardPanels(analysis) {
   metricElements.riskLow.textContent = totals.riskLow;
   metricElements.riskMedium.textContent = totals.riskMedium;
   metricElements.riskHigh.textContent = totals.riskHigh;
-  metricElements.active.textContent = totals.active;
-  metricElements.suspended.textContent = totals.suspended;
 
   renderActivityChart(activities, students.length);
   renderAlerts(analysis);
@@ -1587,13 +1641,13 @@ function applyStudentFilters() {
   const status = elements.riskFilter.value;
   const averageFilter = elements.averageFilter.value;
   const signalFilter = elements.signalFilter.value;
-  const accessFilter = elements.accessFilter.value;
+  const accessRange = getAccessTimelineRange();
   state.filteredStudents = state.analysis.students.filter(student => {
     const matchesText = !query || normalizeText(`${student.name} ${student.email} ${student.group} ${student.participantStatus}`).includes(query);
     const matchesStatus = status === "all" || student.status === status;
     const matchesAverage = averageMatches(student.average, averageFilter, state.analysis.approvalGrade);
     const matchesSignal = signalMatches(student, signalFilter, state.analysis.approvalGrade);
-    const matchesAccess = accessMatches(student, accessFilter);
+    const matchesAccess = accessMatches(student, accessRange);
     return matchesText && matchesStatus && matchesAverage && matchesSignal && matchesAccess;
   });
   sortStudentRows(state.filteredStudents);
@@ -2063,54 +2117,58 @@ function signalMatches(student, filter, approvalGrade) {
   return true;
 }
 
-function toggleParticipantStateControls(analysis) {
-  metricElements.activeCard.hidden = !analysis.hasActiveParticipants;
-  metricElements.suspendedCard.hidden = !analysis.hasSuspendedParticipants;
+function resetAccessTimeline() {
+  elements.accessMinRange.value = "0";
+  elements.accessMaxRange.value = String(ACCESS_TIMELINE_STEPS.length - 1);
+  updateAccessTimelineLabel();
 }
 
-function populateAccessFilter(students) {
-  const previousValue = elements.accessFilter.value || "all";
-  const ranges = [
-    { value: "range:0:1", label: "0 a 1 día", min: 0, max: 1 },
-    { value: "range:1:7", label: "Más de 1 y hasta 7 días", min: 1, max: 7 },
-    { value: "range:7:30", label: "Más de 7 y hasta 30 días", min: 7, max: 30 },
-    { value: "range:30:90", label: "Más de 30 y hasta 90 días", min: 30, max: 90 },
-    { value: "range:90:180", label: "Más de 90 y hasta 180 días", min: 90, max: 180 },
-    { value: "range:180:365", label: "Más de 180 y hasta 365 días", min: 180, max: 365 },
-    { value: "range:365:730", label: "Más de 365 y hasta 730 días", min: 365, max: 730 },
-    { value: "range:730:1825", label: "Más de 730 y hasta 1825 días", min: 730, max: 1825 }
-  ];
-  const finiteDays = students.map(student => student.accessDays).filter(Number.isFinite);
-  const maxDays = finiteDays.length ? Math.ceil(Math.max(...finiteDays)) : 0;
-  const hasNever = students.some(student => normalizeText(student.access) === "nunca");
-  const dynamicRanges = ranges.filter(range => finiteDays.some(days => days > range.min && days <= range.max));
-
-  if (maxDays > 1825) {
-    dynamicRanges.push({
-      value: `range:1825:${maxDays}`,
-      label: `Más de 1825 y hasta ${maxDays} días`,
-      min: 1825,
-      max: maxDays
-    });
+function updateAccessTimelineFilter() {
+  let minIndex = Number(elements.accessMinRange.value);
+  let maxIndex = Number(elements.accessMaxRange.value);
+  if (minIndex > maxIndex) {
+    [minIndex, maxIndex] = [maxIndex, minIndex];
   }
-
-  const options = [
-    '<option value="all">Todos los accesos</option>',
-    ...dynamicRanges.map(range => `<option value="${range.value}">${range.label}</option>`),
-    ...(hasNever ? ['<option value="never">Nunca</option>'] : [])
-  ];
-  elements.accessFilter.innerHTML = options.join("");
-  elements.accessFilter.value = [...elements.accessFilter.options].some(option => option.value === previousValue) ? previousValue : "all";
+  elements.accessMinRange.value = String(minIndex);
+  elements.accessMaxRange.value = String(maxIndex);
+  updateAccessTimelineLabel();
+  applyStudentFilters();
 }
 
-function accessMatches(student, filter) {
-  if (filter === "all") return true;
-  if (filter === "never") return normalizeText(student.access) === "nunca";
-  if (!filter.startsWith("range:") || !Number.isFinite(student.accessDays)) return false;
-  const [, minText, maxText] = filter.split(":");
-  const min = Number(minText);
-  const max = Number(maxText);
-  return student.accessDays > min && student.accessDays <= max;
+function updateAccessTimelineLabel() {
+  const { minIndex, maxIndex } = getAccessTimelineRange();
+  if (minIndex === 0 && maxIndex === ACCESS_TIMELINE_STEPS.length - 1) {
+    elements.accessTimelineValue.textContent = "Todos los accesos";
+    return;
+  }
+  if (minIndex === maxIndex) {
+    elements.accessTimelineValue.textContent = ACCESS_TIMELINE_STEPS[minIndex].label;
+    return;
+  }
+  elements.accessTimelineValue.textContent = `${ACCESS_TIMELINE_STEPS[minIndex].shortLabel} a ${ACCESS_TIMELINE_STEPS[maxIndex].shortLabel}`;
+}
+
+function getAccessTimelineRange() {
+  const minIndex = Math.min(Number(elements.accessMinRange.value), Number(elements.accessMaxRange.value));
+  const maxIndex = Math.max(Number(elements.accessMinRange.value), Number(elements.accessMaxRange.value));
+  return { minIndex, maxIndex };
+}
+
+function accessMatches(student, range) {
+  if (range.minIndex === 0 && range.maxIndex === ACCESS_TIMELINE_STEPS.length - 1) return true;
+  const bucketIndex = getAccessBucketIndex(student);
+  return bucketIndex >= range.minIndex && bucketIndex <= range.maxIndex;
+}
+
+function getAccessBucketIndex(student) {
+  if (normalizeText(student.access) === "nunca") return ACCESS_TIMELINE_STEPS.length - 1;
+  if (!Number.isFinite(student.accessDays)) return -1;
+  if (student.accessDays <= 0) return 0;
+  for (let index = 1; index < ACCESS_TIMELINE_STEPS.length - 1; index++) {
+    const step = ACCESS_TIMELINE_STEPS[index];
+    if (student.accessDays > step.min && student.accessDays <= step.max) return index;
+  }
+  return ACCESS_TIMELINE_STEPS.length - 2;
 }
 
 function averageMatches(average, filter, approvalGrade) {
@@ -2221,7 +2279,7 @@ function resetApplication() {
   elements.riskFilter.value = "all";
   elements.averageFilter.value = "all";
   elements.signalFilter.value = "all";
-  elements.accessFilter.value = "all";
+  resetAccessTimeline();
   elements.mailCourseName.value = "";
   elements.mailTeacherName.value = "";
   elements.mailTone.value = "formal";
@@ -2231,7 +2289,8 @@ function resetApplication() {
   elements.riskFilter.disabled = true;
   elements.averageFilter.disabled = true;
   elements.signalFilter.disabled = true;
-  elements.accessFilter.disabled = true;
+  elements.accessMinRange.disabled = true;
+  elements.accessMaxRange.disabled = true;
   setStatus("source", "Pendiente", "neutral");
   updateParticipantStatus();
   setProcessStatus("Cargá un archivo para comenzar.");
@@ -2243,10 +2302,6 @@ function resetApplication() {
   metricElements.riskLow.textContent = "0";
   metricElements.riskMedium.textContent = "0";
   metricElements.riskHigh.textContent = "0";
-  metricElements.active.textContent = "0";
-  metricElements.suspended.textContent = "0";
-  metricElements.activeCard.hidden = true;
-  metricElements.suspendedCard.hidden = true;
   metricElements.studentsNote.textContent = "Esperando datos";
   metricElements.activitiesNote.textContent = "Esperando datos";
   metricElements.plannedNote.textContent = "Esperando datos";

@@ -19,7 +19,7 @@ Esta herramienta analiza un archivo del calificador de Moodle y un listado de pa
 - **Riesgo**: filtra por Riesgo Bajo, Riesgo Medio o Riesgo Alto.
 - **Promedio**: filtra estudiantes sin promedio, debajo de aprobacion o aprobados.
 - **Senal**: filtra por sin ingreso, sin entregas, promedio bajo o sin correo.
-- **Ultimo acceso**: filtra por rangos de dias generados automaticamente segun los datos del curso. Tambien permite ver estudiantes que figuran como **Nunca**.
+- **Ultimo acceso**: usa una linea de tiempo con dos puntos moviles para filtrar "desde" y "hasta". Los estados son 0, 1, 7, 28, 90, 180, 365+ y **Nunca**. Para ver un solo estado, ubica ambos puntos en la misma posicion.
 
 ## Informe descargable
 
